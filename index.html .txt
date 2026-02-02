@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Micro Family Office Dashboard</title>
+  <style>
+    :root{
+      --bg:#070A18;
+      --panel:#0B1024;
+      --panel2:#0E1736;
+      --text:#EAF2FF;
+      --muted:#A9B4D6;
+
+      --sol-purple:#9B5CFF;
+      --sol-blue:#33D6FF;
+      --sol-mint:#B3FFFA;
+      --hot-pink:#FF4FD8;
+
+      --border: rgba(51,214,255,.25);
+      --shadow: 0 0 30px rgba(155,92,255,.18), 0 0 55px rgba(51,214,255,.12);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--text);
+      font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial;
+      background:
+        radial-gradient(1100px 700px at 15% 10%, rgba(155,92,255,.30), transparent 55%),
+        radial-gradient(900px 600px at 85% 20%, rgba(51,214,255,.22), transparent 50%),
+        radial-gradient(900px 600px at 60% 90%, rgba(179,255,250,.10), transparent 55%),
+        linear-gradient(180deg, #050718 0%, #070A18 45%, #060816 100%);
+      overflow-x:hidden;
+    }
+
+    .wrap{max-width:1100px; margin:0 auto; padding:28px 18px 44px}
+    .top{
+      display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .title{
+      display:flex; flex-direction:column; gap:6px;
+    }
+    h1{
+      margin:0;
+      font-size:28px;
+      letter-spacing:.2px;
+      font-weight:800;
+      text-shadow: 0 0 18px rgba(155,92,255,.25);
+    }
+    .subtitle{
+      color:var(--muted);
+      max-width:720px;
+    }
+
+    .pillrow{display:flex; gap:10px; flex-wrap:wrap}
+    .pill{
+      padding:8px 10px;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(14,23,54,.65), rgba(11,16,36,.65));
+      border-radius:999px;
+      box-shadow: var(--shadow);
+      color:var(--text);
+      font-weight:600;
+      white-space:nowrap;
+    }
+    .pill b{color:var(--sol-mint)}
+    .pill .dot{
+      display:inline-block; width:8px; height:8px; border-radius:999px; margin-right:8px;
+      background: linear-gradient(135deg, var(--sol-purple), var(--sol-blue));
+      box-shadow: 0 0 14px rgba(51,214,255,.35);
+      vertical-align:middle;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:14px;
+      margin-top:10px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr}
+    }
+
+    .card{
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(11,16,36,.85), rgba(7,10,24,.78));
+      border-radius:18px;
+      padding:14px;
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .card:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(600px 220px at 10% 0%, rgba(155,92,255,.22), transparent 60%),
+        radial-gradient(520px 220px at 90% 10%, rgba(51,214,255,.18), transparent 60%);
+      pointer-events:none;
+      opacity:.9;
+    }
+    .card > *{position:relative}
+
+    .card h2{
+      margin:0 0 8px;
+      font-size:16px;
+      font-weight:800;
+      letter-spacing:.2px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .badge{
+      font-size:12px; font-weight:800;
+      padding:5px 8px; border-radius:999px;
+      border:1px solid rgba(155,92,255,.35);
+      background: rgba(155,92,255,.12);
+      color: #E9DEFF;
+    }
+    .muted{color:var(--muted)}
+    .kpirow{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px}
+    @media (max-width:640px){ .kpirow{grid-template-columns:1fr} }
+    .kpi{
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(51,214,255,.20);
+      background: linear-gradient(180deg, rgba(14,23,54,.55), rgba(11,16,36,.55));
+    }
+    .kpi .label{color:var(--muted); font-size:12px}
+    .kpi .value{font-size:18px; font-weight:900; margin-top:3px}
+    .kpi .value .glow{
+      background: linear-gradient(90deg, var(--sol-purple), var(--sol-blue));
+      -webkit-background-clip: text;
+      background-clip:text;
+      color:transparent;
+      text-shadow: 0 0 18px rgba(155,92,255,.15);
+    }
+
+    .twocol{
+      display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;
+    }
+    @media (max-width:860px){ .twocol{grid-template-columns:1fr} }
+
+    canvas{max-width:100%}
+    .mini{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .rules{
+      display:grid; gap:10px;
+      margin-top:10px;
+    }
+    .rule{
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,79,216,.20);
+      background: linear-gradient(180deg, rgba(58,16,32,.45), rgba(11,16,36,.52));
+    }
+    .rule b{
+      color:#FFD6F3;
+      text-shadow: 0 0 16px rgba(255,79,216,.18);
+    }
+
+    .flow{
+      margin-top:10px;
+      border-radius:16px;
+      border:1px solid rgba(51,214,255,.20);
+      background: linear-gradient(180deg, rgba(14,23,54,.45), rgba(11,16,36,.45));
+      padding:12px;
+    }
+
+    .legend{
+      display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;
+      color:var(--muted); font-size:12px;
+    }
+    .leg{display:flex; align-items:center; gap:8px}
+    .sw{width:12px; height:12px; border-radius:4px}
+    .sw.p{background:rgba(155,92,255,.85)}
+    .sw.b{background:rgba(51,214,255,.85)}
+    .sw.m{background:rgba(179,255,250,.85)}
+    .sw.x{background:rgba(255,79,216,.85)}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="title">
+        <h1>🏛️ Micro Family Office Dashboard</h1>
+        <div class="subtitle">
+          <b>Objective:</b> No forced selling. Lifestyle funded by <b>Income + Liquidity</b> while the <b>Growth Engine</b> compounds untouched.
+          Built to feel like a mini family office—clean, structured, and durable.
+        </div>
+      </div>
+      <div class="pillrow">
+        <div class="pill"><span class="dot"></span><b>Rule:</b> Growth is not the ATM</div>
+        <div class="pill"><span class="dot"></span><b>Income:</b> variable, diversified</div>
+        <div class="pill"><span class="dot"></span><b>Runway:</b> 12–24 months</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left: Charts -->
+      <div class="card">
+        <h2>📊 Allocation Map <span class="badge">Target Weights</span></h2>
+        <div class="muted">This structure separates “compounding” from “funding life” to eliminate sequence-of-returns stress.</div>
+
+        <div class="twocol">
+          <div>
+            <canvas id="donut" height="220"></canvas>
+            <div class="legend">
+              <div class="leg"><span class="sw p"></span> Growth Engine 45%</div>
+              <div class="leg"><span class="sw b"></span> Income Engine 35%</div>
+              <div class="leg"><span class="sw m"></span> Stability & Liquidity 15%</div>
+              <div class="leg"><span class="sw x"></span> Opportunistic 5%</div>
+            </div>
+          </div>
+          <div>
+            <canvas id="bars" height="220"></canvas>
+            <div class="mini">Tip: keep your lifestyle funded even if income drops 30–40% for 12–24 months.</div>
+          </div>
+        </div>
+
+        <div class="kpirow">
+          <div class="kpi">
+            <div class="label">Primary Goal</div>
+            <div class="value"><span class="glow">Freedom per unit risk</span></div>
+          </div>
+          <div class="kpi">
+            <div class="label">Lifestyle Funding</div>
+            <div class="value"><span class="glow">Income + Runway</span></div>
+          </div>
+          <div class="kpi">
+            <div class="label">Growth Rule</div>
+            <div class="value"><span class="glow">No withdrawals</span></div>
+          </div>
+        </div>
+
+        <div class="flow">
+          <svg viewBox="0 0 940 240" width="100%" height="240" role="img" aria-label="Money flow diagram">
+            <defs>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                <feMerge>
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+              <linearGradient id="grad1" x1="0" x2="1">
+                <stop offset="0" stop-color="#9B5CFF" stop-opacity="1"/>
+                <stop offset="1" stop-color="#33D6FF" stop-opacity="1"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Nodes -->
+            <g filter="url(#glow)">
+              <rect x="20" y="28" rx="16" ry="16" width="250" height="84" fill="rgba(155,92,255,.18)" stroke="rgba(155,92,255,.55)" stroke-width="2"/>
+              <text x="42" y="60" fill="#EAF2FF" font-size="16" font-weight="800">🧠 Growth Engine (45%)</text>
+              <text x="42" y="84" fill="#A9B4D6" font-size="13">Compounds forever • no lifestyle funding</text>
+
+              <rect x="330" y="28" rx="16" ry="16" width="250" height="84" fill="rgba(51,214,255,.14)" stroke="rgba(51,214,255,.55)" stroke-width="2"/>
+              <text x="352" y="60" fill="#EAF2FF" font-size="16" font-weight="800">💵 Income Engine (35%)</text>
+              <text x="352" y="84" fill="#A9B4D6" font-size="13">Pays life • diversified cashflow sources</text>
+
+              <rect x="640" y="28" rx="16" ry="16" width="280" height="84" fill="rgba(179,255,250,.10)" stroke="rgba(179,255,250,.55)" stroke-width="2"/>
+              <text x="662" y="60" fill="#EAF2FF" font-size="16" font-weight="800">🏠 Living Expenses</text>
+              <text x="662" y="84" fill="#A9B4D6" font-size="13">Funded by Income • bridged by Runway</text>
+
+              <rect x="330" y="140" rx="16" ry="16" width="250" height="84" fill="rgba(179,255,250,.08)" stroke="rgba(179,255,250,.40)" stroke-width="2"/>
+              <text x="352" y="172" fill="#EAF2FF" font-size="16" font-weight="800">🛡️ Stability (15%)</text>
+              <text x="352" y="196" fill="#A9B4D6" font-size="13">12–24 months runway • dry powder</text>
+
+              <rect x="20" y="140" rx="16" ry="16" width="250" height="84" fill="rgba(255,79,216,.10)" stroke="rgba(255,79,216,.50)" stroke-width="2"/>
+              <text x="42" y="172" fill="#FFD6F3" font-size="16" font-weight="900">⚙️ Opportunistic (5%)</text>
+              <text x="42" y="196" fill="#A9B4D6" font-size="13">Asymmetric bets • never threatens system</text>
+            </g>
+
+            <!-- Arrows -->
+            <g stroke="url(#grad1)" stroke-width="3" fill="none" filter="url(#glow)">
+              <path d="M 580 70 C 610 70, 610 70, 640 70" />
+              <path d="M 455 112 C 455 125, 455 125, 455 140" />
+              <path d="M 330 182 C 290 182, 290 182, 270 182" />
+              <path d="M 580 182 C 610 182, 610 182, 640 100" />
+            </g>
+
+            <!-- Arrowheads -->
+            <g fill="#33D6FF" filter="url(#glow)">
+              <polygon points="640,70 628,64 628,76"/>
+              <polygon points="455,140 449,128 461,128"/>
+              <polygon points="270,182 282,176 282,188"/>
+              <polygon points="640,100 632,90 645,92"/>
+            </g>
+
+            <!-- Warning -->
+            <text x="22" y="128" fill="#FFD6F3" font-size="12" font-weight="800">
+              🚫 Core rule: Never sell Growth to pay bills
+            </text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Right: Rules + Income sleeve detail -->
+      <div class="card">
+        <h2>🧩 Income Engine Breakdown <span class="badge">Inside the 35%</span></h2>
+        <div class="muted">Income should be resilient, diversified, and able to survive a bad year without breaking the plan.</div>
+        <canvas id="income" height="240"></canvas>
+
+        <h2 style="margin-top:14px;">🧨 Non-Negotiables <span class="badge">Don’t Blow Up</span></h2>
+        <div class="rules">
+          <div class="rule"><b>1) Growth is never used to fund lifestyle.</b> If you break this, you re-introduce sequence risk.</div>
+          <div class="rule"><b>2) Income must survive a 30–40% cut</b> for 12–24 months (Liquidity bridges the gap).</div>
+          <div class="rule"><b>3) No leverage inside the Income Engine.</b> Leverage belongs only as an optional bridge, not a dependency.</div>
+          <div class="rule"><b>4) Maintain 12–24 months runway.</b> Cash is control, not a drag.</div>
+          <div class="rule"><b>5) Rebalance annually.</b> Don’t micromanage. Operate like a CFO.</div>
+        </div>
+
+        <div style="margin-top:12px" class="mini">
+          Optional advanced tool: SBLOC can be used as a <b>short-term bridge</b> (target ≤ 20–25% LTV), never as permanent lifestyle funding.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart.js (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    // Solana palette
+    const PURPLE = "#9B5CFF";
+    const BLUE   = "#33D6FF";
+    const MINT   = "#B3FFFA";
+    const PINK   = "#FF4FD8";
+
+    // Allocation Donut
+    const donut = new Chart(document.getElementById("donut"), {
+      type: "doughnut",
+      data: {
+        labels: ["Growth 45%", "Income 35%", "Stability 15%", "Opportunistic 5%"],
+        datasets: [{
+          data: [45, 35, 15, 5],
+          backgroundColor: [PURPLE, BLUE, MINT, PINK],
+          borderColor: "rgba(255,255,255,.08)",
+          borderWidth: 2,
+          hoverOffset: 10
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: "68%",
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: true }
+        }
+      }
+    });
+
+    // Allocation Bars
+    const bars = new Chart(document.getElementById("bars"), {
+      type: "bar",
+      data: {
+        labels: ["Growth", "Income", "Stability", "Opp"],
+        datasets: [{
+          label: "Target %",
+          data: [45, 35, 15, 5],
+          backgroundColor: [PURPLE, BLUE, MINT, PINK],
+          borderRadius: 10
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: "rgba(234,242,255,.75)" } },
+          y: { grid: { color: "rgba(51,214,255,.12)" }, ticks: { color: "rgba(234,242,255,.65)" }, suggestedMax: 50 }
+        }
+      }
+    });
+
+    // Income Engine Breakdown (inside 35%)
+    const income = new Chart(document.getElementById("income"), {
+      type: "bar",
+      data: {
+        labels:
